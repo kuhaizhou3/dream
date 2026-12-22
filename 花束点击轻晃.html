@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>花束点击轻晃</title>
+    <title>钢琴互动动画</title>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <style>
       body {
@@ -29,21 +29,48 @@
   <body>
     <main>
       <model-viewer
-        id="bouquet"
+        id="piano-scene"
         src="./序曲拆分_花束点击轻晃.glb"
-        alt="点击后轻轻摇晃的花束"
+        alt="钢琴、花束与可点击翻页的琴谱"
         camera-controls
-        shadow-intensity="1"
-        animation-name="点击轻晃">
+        shadow-intensity="1">
       </model-viewer>
-      <p>点击花束播放轻晃动画</p>
+      <p>点击琴谱翻页，点击花束轻晃</p>
     </main>
     <script>
-      const bouquet = document.querySelector("#bouquet");
-      bouquet.addEventListener("click", () => {
-        bouquet.pause();
-        bouquet.currentTime = 0;
-        bouquet.play({ repetitions: 1 });
+      const pianoScene = document.querySelector("#piano-scene");
+      const scorePage = {
+        min: [-0.065, 0.506, -0.024],
+        max: [0.137, 0.731, 0.088],
+      };
+      const flower = {
+        min: [0.002, 0.697, -0.129],
+        max: [0.361, 0.852, 0.035],
+      };
+
+      function contains(point, bounds) {
+        return point.every((value, axis) =>
+          value >= bounds.min[axis] && value <= bounds.max[axis]
+        );
+      }
+
+      function playAnimation(name) {
+        pianoScene.pause();
+        pianoScene.currentTime = 0;
+        pianoScene.animationName = name;
+        pianoScene.play({ repetitions: 1 });
+      }
+
+      pianoScene.addEventListener("click", (event) => {
+        const hit = pianoScene.positionAndNormalFromPoint(event.clientX, event.clientY);
+        if (!hit) return;
+
+        const point = hit.position.split(/\s+/).map(Number.parseFloat);
+        if (contains(point, scorePage)) {
+          playAnimation("琴谱翻页");
+        } else if (contains(point, flower)) {
+          playAnimation("点击轻晃");
+        }
       });
     </script>
   </body>

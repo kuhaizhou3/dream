@@ -35,7 +35,7 @@
         camera-controls
         shadow-intensity="1">
       </model-viewer>
-      <p>点击琴谱翻页，点击花束轻晃</p>
+      <p>点击琴键下压，点击花束轻晃，点击琴谱翻页</p>
     </main>
     <script>
       const pianoScene = document.querySelector("#piano-scene");
@@ -46,6 +46,11 @@
       const flower = {
         min: [0.002, 0.697, -0.129],
         max: [0.361, 0.852, 0.035],
+      };
+      const keyboard = {
+        min: [-0.36, 0.388, 0.065],
+        max: [0.27, 0.428, 0.172],
+        keyCount: 24,
       };
 
       function contains(point, bounds) {
@@ -70,6 +75,14 @@
           playAnimation("琴谱翻页");
         } else if (contains(point, flower)) {
           playAnimation("点击轻晃");
+        } else if (contains(point, keyboard)) {
+          const ratio = (point[0] - keyboard.min[0]) /
+            (keyboard.max[0] - keyboard.min[0]);
+          const key = Math.min(
+            keyboard.keyCount - 1,
+            Math.floor(ratio * keyboard.keyCount)
+          );
+          playAnimation(`琴键按下_${String(key + 1).padStart(2, "0")}`);
         }
       });
     </script>

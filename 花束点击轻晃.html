@@ -28,9 +28,12 @@
       }
       .stage {
         overflow: hidden;
+        position: relative;
         border: 1px solid rgb(111 91 63 / 15%);
         border-radius: 22px;
-        background: linear-gradient(180deg, rgb(255 255 255 / 75%), rgb(247 243 235 / 52%));
+        background:
+          radial-gradient(ellipse at 50% 80%, rgb(206 190 159 / 22%), transparent 58%),
+          linear-gradient(180deg, rgb(255 255 255 / 82%), rgb(247 243 235 / 68%));
         box-shadow: 0 24px 70px rgb(75 58 34 / 15%), inset 0 1px rgb(255 255 255 / 90%);
       }
       model-viewer {
@@ -44,6 +47,25 @@
         color: #746956;
         letter-spacing: 0.03em;
       }
+      .hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 15px;
+        padding: 8px 14px;
+        border: 1px solid rgb(111 91 63 / 14%);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 54%);
+        color: #746956;
+        font-size: 13px;
+      }
+      .hint::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #a68d62;
+        content: "";
+      }
     </style>
   </head>
   <body>
@@ -56,12 +78,14 @@
         alt="钢琴、花束与可点击翻页的琴谱"
         camera-controls
         environment-image="neutral"
-        exposure="1.12"
-        shadow-intensity="0.9"
-        shadow-softness="0.8">
+        exposure="1.05"
+        shadow-intensity="1"
+        shadow-softness="1"
+        camera-orbit="35deg 70deg auto"
+        camera-target="auto">
       </model-viewer>
       </div>
-      <p>轻触琴键 · 花束轻摇 · 琴谱翻页</p>
+      <div class="hint" id="hint" aria-live="polite">点击琴键，听一段轻柔的指尖演奏</div>
     </main>
     <script>
       const pianoScene = document.querySelector("#piano-scene");
@@ -92,15 +116,18 @@
         pianoScene.play({ repetitions: 1 });
       }
 
+      const hint = document.querySelector("#hint");
       pianoScene.addEventListener("click", (event) => {
         const hit = pianoScene.positionAndNormalFromPoint(event.clientX, event.clientY);
         if (!hit) return;
 
         const point = hit.position.split(/\s+/).map(Number.parseFloat);
         if (contains(point, scorePage)) {
-          playAnimation("琴谱翻页");
+          playAnimation("琴谱横向翻页");
+          hint.textContent = "琴谱轻轻向侧边翻开";
         } else if (contains(point, flower)) {
-          playAnimation("点击轻晃");
+          playAnimation("花束优雅轻晃");
+          hint.textContent = "花束随动作轻柔摇曳";
         } else if (contains(point, keyboard)) {
           const ratio = (point[0] - keyboard.min[0]) /
             (keyboard.max[0] - keyboard.min[0]);
@@ -108,7 +135,8 @@
             keyboard.keyCount - 1,
             Math.floor(ratio * keyboard.keyCount)
           );
-          playAnimation(`琴键按下_${String(key + 1).padStart(2, "0")}`);
+          playAnimation(`琴键演奏_${String(key + 1).padStart(2, "0")}`);
+          hint.textContent = "指尖掠过琴键，奏出一小段旋律";
         }
       });
     </script>

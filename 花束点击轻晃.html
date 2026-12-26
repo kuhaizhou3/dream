@@ -75,7 +75,7 @@
       <model-viewer
         id="piano-scene"
         src="./序曲拆分_花束点击轻晃.glb"
-        alt="钢琴、花束与可点击翻页的琴谱"
+        alt="循环演奏的钢琴，琴谱横向翻动，花束轻轻摇曳"
         camera-controls
         environment-image="neutral"
         exposure="1.05"
@@ -85,60 +85,14 @@
         camera-target="auto">
       </model-viewer>
       </div>
-      <div class="hint" id="hint" aria-live="polite">点击琴键，听一段轻柔的指尖演奏</div>
+      <div class="hint" id="hint" aria-live="polite">循环演奏中 · 琴谱横向翻动 · 花束优雅轻摆</div>
     </main>
     <script>
       const pianoScene = document.querySelector("#piano-scene");
-      const scorePage = {
-        min: [-0.065, 0.506, -0.024],
-        max: [0.137, 0.731, 0.088],
-      };
-      const flower = {
-        min: [0.002, 0.697, -0.129],
-        max: [0.361, 0.852, 0.035],
-      };
-      const keyboard = {
-        min: [-0.36, 0.388, 0.065],
-        max: [0.27, 0.428, 0.172],
-        keyCount: 24,
-      };
-
-      function contains(point, bounds) {
-        return point.every((value, axis) =>
-          value >= bounds.min[axis] && value <= bounds.max[axis]
-        );
-      }
-
-      function playAnimation(name) {
-        pianoScene.pause();
-        pianoScene.currentTime = 0;
-        pianoScene.animationName = name;
-        pianoScene.play({ repetitions: 1 });
-      }
-
-      const hint = document.querySelector("#hint");
-      pianoScene.addEventListener("click", (event) => {
-        const hit = pianoScene.positionAndNormalFromPoint(event.clientX, event.clientY);
-        if (!hit) return;
-
-        const point = hit.position.split(/\s+/).map(Number.parseFloat);
-        if (contains(point, scorePage)) {
-          playAnimation("琴谱横向翻页");
-          hint.textContent = "琴谱轻轻向侧边翻开";
-        } else if (contains(point, flower)) {
-          playAnimation("花束优雅轻晃");
-          hint.textContent = "花束随动作轻柔摇曳";
-        } else if (contains(point, keyboard)) {
-          const ratio = (point[0] - keyboard.min[0]) /
-            (keyboard.max[0] - keyboard.min[0]);
-          const key = Math.min(
-            keyboard.keyCount - 1,
-            Math.floor(ratio * keyboard.keyCount)
-          );
-          playAnimation(`琴键演奏_${String(key + 1).padStart(2, "0")}`);
-          hint.textContent = "指尖掠过琴键，奏出一小段旋律";
-        }
-      });
+      pianoScene.addEventListener("load", () => {
+        pianoScene.animationName = "循环演奏·琴谱横翻·花束轻摇";
+        pianoScene.play({ repetitions: Infinity });
+      }, { once: true });
     </script>
   </body>
 </html>

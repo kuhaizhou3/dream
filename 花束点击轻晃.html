@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>钢琴互动动画</title>
+    <title>序曲 · 虚恋档案</title>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <style>
       body {
@@ -66,11 +66,115 @@
         background: #a68d62;
         content: "";
       }
+      dialog {
+        width: min(88vw, 470px);
+        max-height: min(82vh, 680px);
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid rgb(111 91 63 / 18%);
+        border-radius: 20px;
+        background: #fbf9f5;
+        color: #332d25;
+        box-shadow: 0 28px 90px rgb(38 30 20 / 28%);
+      }
+      dialog::backdrop {
+        background: rgb(35 30 24 / 38%);
+        backdrop-filter: blur(5px);
+      }
+      .dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 19px 22px 14px;
+        border-bottom: 1px solid rgb(111 91 63 / 12%);
+      }
+      .dialog-head h2 {
+        margin: 0;
+        font: 500 22px/1.2 Georgia, serif;
+        letter-spacing: 0.04em;
+      }
+      .close-button {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        background: #eee9df;
+        color: #594e3d;
+        font-size: 21px;
+        cursor: pointer;
+      }
+      .dialog-content {
+        max-height: calc(min(82vh, 680px) - 72px);
+        padding: 18px 22px 24px;
+        overflow: auto;
+        text-align: left;
+      }
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .profile-item, .note-item, .script-card {
+        padding: 12px 14px;
+        border: 1px solid rgb(111 91 63 / 12%);
+        border-radius: 13px;
+        background: #fffdfa;
+      }
+      .profile-item span {
+        display: block;
+        color: #8b7d67;
+        font-size: 12px;
+      }
+      .profile-item strong {
+        display: block;
+        margin-top: 3px;
+        font-weight: 600;
+      }
+      .note-list, .script-list {
+        display: grid;
+        gap: 9px;
+      }
+      .note-item {
+        position: relative;
+        padding-left: 28px;
+        line-height: 1.7;
+      }
+      .note-item::before {
+        position: absolute;
+        top: 12px;
+        left: 13px;
+        color: #a68d62;
+        content: "▫";
+      }
+      .script-card p {
+        margin: 0;
+        color: #514838;
+        line-height: 1.75;
+        letter-spacing: 0;
+      }
+      .empty-review {
+        padding: 30px 12px;
+        color: #8b7d67;
+        text-align: center;
+      }
+      .fee-line {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #f1ece2;
+        color: #685b46;
+      }
+      @media (max-width: 520px) {
+        main { width: 96vw; }
+        .stage { border-radius: 16px; }
+        model-viewer { height: 68vh; }
+        .dialog-head, .dialog-content { padding-right: 17px; padding-left: 17px; }
+      }
     </style>
   </head>
   <body>
     <main>
-      <h1>序曲 · 一架会回应的钢琴</h1>
+      <h1>序曲 · 虚恋档案</h1>
       <div class="stage">
       <model-viewer
         id="piano-scene"
@@ -85,10 +189,163 @@
         camera-target="auto">
       </model-viewer>
       </div>
-      <div class="hint" id="hint" aria-live="polite">循环演奏中 · 琴谱横向翻动 · 花束优雅轻摆</div>
+      <div class="hint" id="hint" aria-live="polite">点琴谱看档案 · 点花束看话术 · 点琴键看须知 · 点十字架看板评</div>
     </main>
+    <dialog id="info-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button class="close-button" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="dialog-content" id="dialog-content"></div>
+    </dialog>
     <script>
       const pianoScene = document.querySelector("#piano-scene");
+      const dialog = document.querySelector("#info-dialog");
+      const dialogTitle = document.querySelector("#dialog-title");
+      const dialogContent = document.querySelector("#dialog-content");
+      const closeButton = document.querySelector(".close-button");
+      const panels = {
+        profile: {
+          title: "个人档案",
+          type: "profile",
+          items: [
+            ["资料类型", "虚恋"],
+            ["名字", "序曲"],
+            ["年龄", "17"],
+            ["MBTI", "ENFP"],
+          ],
+        },
+        scripts: {
+          title: "互动话术",
+          type: "scripts",
+          items: [
+            "下单前告诉我你的雷点、偏好称呼和想要的氛围，我会认真记住。",
+            "如果有哪句话让你不舒服，请说「序曲你确定吗」，我会及时调整。",
+            "虚恋仅限游戏角色扮演；订单结束，人设也结束。",
+          ],
+        },
+        notice: {
+          title: "下单须知",
+          type: "notice",
+          items: [
+            "le 不接男板；下单默认送单，礼拒致歉。",
+            "虚恋仅游戏角色扮演，不等于现实恋爱；订单结束，人设结束。",
+            "下单前告知你的雷点、偏好称呼和想要的氛围。",
+            "如果因板板个人原因迟到，时间不补。",
+            "如果我的哪句话让你不舒服了，请说「序曲你确定吗」，我会迅速调整。",
+            "约会沉浸感需要双向配合，希望老板可以投入一点，不要全程只由我单方面输出；如果长时间零回应，会很难维持剧情氛围噢（单口+5）。",
+            "拒绝越界低俗剧情，不互换私人联系方式，无免费售后续恋。",
+          ],
+          fees: "旁观 +3 ／ 11 点后夜间 +5 ／ 指定 +5",
+        },
+        reviews: {
+          title: "板评",
+          type: "empty",
+          items: [],
+        },
+      };
+
+      function openPanel(panel) {
+        dialogTitle.textContent = panel.title;
+        dialogContent.replaceChildren();
+
+        if (panel.type === "profile") {
+          const grid = document.createElement("div");
+          grid.className = "profile-grid";
+          for (const [label, value] of panel.items) {
+            const item = document.createElement("div");
+            item.className = "profile-item";
+            const name = document.createElement("span");
+            name.textContent = label;
+            const detail = document.createElement("strong");
+            detail.textContent = value;
+            item.append(name, detail);
+            grid.append(item);
+          }
+          dialogContent.append(grid);
+        } else if (panel.type === "empty") {
+          const message = document.createElement("div");
+          message.className = "empty-review";
+          message.textContent = "暂无板评";
+          dialogContent.append(message);
+        } else {
+          const list = document.createElement("div");
+          list.className = panel.type === "notice" ? "note-list" : "script-list";
+          const cardClass = panel.type === "notice" ? "note-item" : "script-card";
+          for (const item of panel.items) addTextCardTo(list, cardClass, item);
+          dialogContent.append(list);
+          if (panel.fees) {
+            const fees = document.createElement("div");
+            fees.className = "fee-line";
+            fees.textContent = panel.fees;
+            dialogContent.append(fees);
+          }
+        }
+
+        dialog.showModal();
+      }
+
+      function addTextCardTo(parent, className, text) {
+        const card = document.createElement("div");
+        card.className = className;
+        card.textContent = text;
+        parent.append(card);
+      }
+
+      const regions = {
+        cross: { min: [-0.29, 0.51, 0.025], max: [-0.15, 0.70, 0.09] },
+        page: { min: [-0.065, 0.506, -0.024], max: [0.137, 0.731, 0.088] },
+        flower: { min: [0.005, 0.70, -0.13], max: [0.37, 0.86, 0.04] },
+        keyboard: { min: [-0.36, 0.386, 0.065], max: [0.27, 0.436, 0.172] },
+      };
+
+      function contains(point, region) {
+        return point.every((value, axis) =>
+          value >= region.min[axis] && value <= region.max[axis]
+        );
+      }
+
+      function pageRestPosition(point) {
+        const period = 8;
+        const angle = 150 * (1 - Math.cos(2 * Math.PI * pianoScene.currentTime / period)) / 2;
+        const radians = angle * Math.PI / 180;
+        const cos = Math.cos(radians);
+        const sin = Math.sin(radians);
+        const pivotX = -0.04931972175836563;
+        const pivotZ = 0.03211193857714534;
+        const x = point[0] - pivotX;
+        const z = point[2] - pivotZ;
+        return [
+          pivotX + cos * x - sin * z,
+          point[1],
+          pivotZ + sin * x + cos * z,
+        ];
+      }
+
+      closeButton.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      pianoScene.addEventListener("click", (event) => {
+        if (!pianoScene.loaded || dialog.open) return;
+        const hit = pianoScene.positionAndNormalFromPoint(event.clientX, event.clientY);
+        if (!hit) return;
+        const point = hit.position.split(/\s+/).map(Number.parseFloat);
+
+        if (contains(point, regions.cross)) {
+          openPanel(panels.reviews);
+        } else if (contains(point, regions.flower)) {
+          openPanel(panels.scripts);
+        } else if (
+          contains(point, regions.page) ||
+          contains(pageRestPosition(point), regions.page)
+        ) {
+          openPanel(panels.profile);
+        } else if (contains(point, regions.keyboard)) {
+          openPanel(panels.notice);
+        }
+      });
+
       pianoScene.addEventListener("load", () => {
         pianoScene.animationName = "循环演奏·琴谱横翻·花束轻摇";
         pianoScene.play({ repetitions: Infinity });

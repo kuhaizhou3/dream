@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>序曲 · 钢琴互动档案</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 28px 0;
+        background:
+          radial-gradient(ellipse at 50% 100%, rgb(193 163 119 / 26%), transparent 42%),
+          radial-gradient(ellipse at 8% 16%, rgb(208 197 176 / 28%), transparent 34%),
+          linear-gradient(145deg, #f9f7f2 0%, #eee9df 48%, #e6ded0 100%);
+        color: #332d25;
+        font: 15px/1.5 system-ui, sans-serif;
+      }
+      main {
+        width: min(94vw, 1020px);
+        text-align: center;
+      }
+      .hero-copy { margin: 0 0 20px; }
+      .eyebrow {
+        display: inline-block;
+        margin-bottom: 8px;
+        color: #9a8767;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.24em;
+      }
+      h1 {
+        margin: 0;
+        font: 500 clamp(32px, 5vw, 48px)/1.08 Georgia, "Songti SC", serif;
+        letter-spacing: 0.12em;
+      }
+      .subtitle {
+        margin: 9px 0 0;
+        color: #766b59;
+        font: 14px/1.5 Georgia, "Songti SC", serif;
+        letter-spacing: 0.11em;
+      }
+      .stage {
+        overflow: hidden;
+        position: relative;
+        border: 1px solid rgb(111 91 63 / 17%);
+        border-radius: 26px;
+        background:
+          radial-gradient(ellipse at 50% 84%, rgb(206 190 159 / 30%), transparent 58%),
+          linear-gradient(180deg, rgb(255 255 255 / 88%), rgb(247 243 235 / 64%));
+        box-shadow: 0 30px 90px rgb(75 58 34 / 17%), inset 0 1px rgb(255 255 255 / 95%);
+      }
+      model-viewer {
+        width: 100%;
+        height: min(72vh, 700px);
+        min-height: 420px;
+        cursor: pointer;
+        background: transparent;
+      }
+      .stage-label {
+        position: absolute;
+        z-index: 1;
+        top: 18px;
+        left: 20px;
+        color: #8a7b63;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        pointer-events: none;
+      }
+      .stage-label.right { right: 20px; left: auto; }
+      .hint {
+        margin: 18px 0 12px;
+        color: #746956;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+      }
+      .quick-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 9px;
+      }
+      .quick-links button {
+        min-width: 96px;
+        padding: 9px 16px;
+        border: 1px solid rgb(111 91 63 / 17%);
+        border-radius: 999px;
+        background: rgb(255 253 249 / 72%);
+        color: #5d503d;
+        font: inherit;
+        font-size: 13px;
+        transition: background .2s, transform .2s, box-shadow .2s;
+        cursor: pointer;
+      }
+      .quick-links button:hover {
+        transform: translateY(-2px);
+        background: #fffdfa;
+        box-shadow: 0 8px 20px rgb(75 58 34 / 10%);
+      }
+      dialog {
+        width: min(88vw, 470px);
+        max-height: min(82vh, 680px);
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid rgb(111 91 63 / 18%);
+        border-radius: 20px;
+        background: #fbf9f5;
+        color: #332d25;
+        box-shadow: 0 28px 90px rgb(38 30 20 / 28%);
+      }
+      dialog::backdrop {
+        background: rgb(35 30 24 / 38%);
+        backdrop-filter: blur(5px);
+      }
+      .dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 19px 22px 14px;
+        border-bottom: 1px solid rgb(111 91 63 / 12%);
+      }
+      .dialog-head h2 {
+        margin: 0;
+        font: 500 22px/1.2 Georgia, serif;
+        letter-spacing: 0.04em;
+      }
+      .close-button {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        background: #eee9df;
+        color: #594e3d;
+        font-size: 21px;
+        cursor: pointer;
+      }
+      .dialog-content {
+        max-height: calc(min(82vh, 680px) - 72px);
+        padding: 18px 22px 24px;
+        overflow: auto;
+        text-align: left;
+      }
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .profile-item, .note-item, .script-card {
+        padding: 12px 14px;
+        border: 1px solid rgb(111 91 63 / 12%);
+        border-radius: 13px;
+        background: #fffdfa;
+      }
+      .profile-item span {
+        display: block;
+        color: #8b7d67;
+        font-size: 12px;
+      }
+      .profile-item strong {
+        display: block;
+        margin-top: 3px;
+        font-weight: 600;
+      }
+      .note-list, .script-list {
+        display: grid;
+        gap: 9px;
+      }
+      .note-item {
+        position: relative;
+        padding-left: 28px;
+        line-height: 1.7;
+      }
+      .note-item::before {
+        position: absolute;
+        top: 12px;
+        left: 13px;
+        color: #a68d62;
+        content: "▫";
+      }
+      .script-card p {
+        margin: 0;
+        color: #514838;
+        line-height: 1.75;
+        letter-spacing: 0;
+      }
+      .empty-review {
+        padding: 30px 12px;
+        color: #8b7d67;
+        text-align: center;
+      }
+      .fee-line {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #f1ece2;
+        color: #685b46;
+      }
+      @media (max-width: 520px) {
+        main { width: 96vw; }
+        .stage { border-radius: 18px; }
+        model-viewer { height: 62vh; min-height: 340px; }
+        .stage-label { top: 13px; left: 14px; font-size: 9px; }
+        .stage-label.right { right: 14px; }
+        .quick-links { gap: 7px; }
+        .quick-links button { min-width: 0; padding: 8px 13px; }
+        .dialog-head, .dialog-content { padding-right: 17px; padding-left: 17px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero-copy">
+        <span class="eyebrow">A PIANO ARCHIVE · 2026</span>
+        <h1>序曲</h1>
+        <p class="subtitle">一段旋律 · 一束花 · 一页故事</p>
+      </header>
+      <div class="stage">
+        <span class="stage-label">VIRTUAL ROLEPLAY · PROFILE</span>
+        <span class="stage-label right">LOOPING ANIMATION · 08 SEC</span>
+        <model-viewer
+          id="piano-scene"
+          src="./序曲拆分_花束点击轻晃.glb"
+          alt="循环演奏的钢琴，琴谱横向翻动，花束轻轻摇曳"
+          camera-controls
+          environment-image="neutral"
+          exposure="1.05"
+          shadow-intensity="1"
+          shadow-softness="1"
+          camera-orbit="35deg 70deg auto"
+          camera-target="auto">
+        </model-viewer>
+      </div>
+      <p class="hint" id="hint" aria-live="polite">点击模型对应部件，或使用下方快捷入口</p>
+      <nav class="quick-links" aria-label="档案快捷入口">
+        <button type="button" data-panel="profile">琴谱 · 档案</button>
+        <button type="button" data-panel="scripts">花束 · 话术</button>
+        <button type="button" data-panel="notice">琴键 · 须知</button>
+        <button type="button" data-panel="reviews">十字架 · 板评</button>
+      </nav>
+    </main>
+    <dialog id="info-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button class="close-button" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="dialog-content" id="dialog-content"></div>
+    </dialog>
+    <script>
+      const pianoScene = document.querySelector("#piano-scene");
+      const dialog = document.querySelector("#info-dialog");
+      const dialogTitle = document.querySelector("#dialog-title");
+      const dialogContent = document.querySelector("#dialog-content");
+      const closeButton = document.querySelector(".close-button");
+      const panels = {
+        profile: {
+          title: "个人档案",
+          type: "profile",
+          items: [
+            ["资料类型", "虚恋"],
+            ["名字", "序曲"],
+            ["年龄", "17"],
+            ["MBTI", "ENFP"],
+          ],
+        },
+        scripts: {
+          title: "互动话术",
+          type: "scripts",
+          items: [
+            "下单前告诉我你的雷点、偏好称呼和想要的氛围，我会认真记住。",
+            "如果有哪句话让你不舒服，请说「序曲你确定吗」，我会及时调整。",
+            "虚恋仅限游戏角色扮演；订单结束，人设也结束。",
+          ],
+        },
+        notice: {
+          title: "下单须知",
+          type: "notice",
+          items: [
+            "le 不接男板；下单默认送单，礼拒致歉。",
+            "虚恋仅游戏角色扮演，不等于现实恋爱；订单结束，人设结束。",
+            "下单前告知你的雷点、偏好称呼和想要的氛围。",
+            "如果因板板个人原因迟到，时间不补。",
+            "如果我的哪句话让你不舒服了，请说「序曲你确定吗」，我会迅速调整。",
+            "约会沉浸感需要双向配合，希望老板可以投入一点，不要全程只由我单方面输出；如果长时间零回应，会很难维持剧情氛围噢（单口+5）。",
+            "拒绝越界低俗剧情，不互换私人联系方式，无免费售后续恋。",
+          ],
+          fees: "旁观 +3 ／ 11 点后夜间 +5 ／ 指定 +5",
+        },
+        reviews: {
+          title: "板评",
+          type: "empty",
+          items: [],
+        },
+      };
+
+      function openPanel(panel) {
+        dialogTitle.textContent = panel.title;
+        dialogContent.replaceChildren();
+        document.querySelector("#hint").textContent = `序曲 · ${panel.title}`;
+
+        if (panel.type === "profile") {
+          const grid = document.createElement("div");
+          grid.className = "profile-grid";
+          for (const [label, value] of panel.items) {
+            const item = document.createElement("div");
+            item.className = "profile-item";
+            const name = document.createElement("span");
+            name.textContent = label;
+            const detail = document.createElement("strong");
+            detail.textContent = value;
+            item.append(name, detail);
+            grid.append(item);
+          }
+          dialogContent.append(grid);
+        } else if (panel.type === "empty") {
+          const message = document.createElement("div");
+          message.className = "empty-review";
+          message.textContent = "暂无板评";
+          dialogContent.append(message);
+        } else {
+          const list = document.createElement("div");
+          list.className = panel.type === "notice" ? "note-list" : "script-list";
+          const cardClass = panel.type === "notice" ? "note-item" : "script-card";
+          for (const item of panel.items) addTextCardTo(list, cardClass, item);
+          dialogContent.append(list);
+          if (panel.fees) {
+            const fees = document.createElement("div");
+            fees.className = "fee-line";
+            fees.textContent = panel.fees;
+            dialogContent.append(fees);
+          }
+        }
+
+        dialog.showModal();
+      }
+
+      function addTextCardTo(parent, className, text) {
+        const card = document.createElement("div");
+        card.className = className;
+        card.textContent = text;
+        parent.append(card);
+      }
+
+      const regions = {
+        cross: { min: [-0.29, 0.51, 0.025], max: [-0.15, 0.70, 0.09] },
+        page: { min: [-0.065, 0.506, -0.024], max: [0.137, 0.731, 0.088] },
+        flower: { min: [0.005, 0.70, -0.13], max: [0.37, 0.86, 0.04] },
+        keyboard: { min: [-0.36, 0.386, 0.065], max: [0.27, 0.436, 0.172] },
+      };
+
+      function contains(point, region) {
+        return point.every((value, axis) =>
+          value >= region.min[axis] && value <= region.max[axis]
+        );
+      }
+
+      function pageRestPosition(point) {
+        const period = 8;
+        const angle = 150 * (1 - Math.cos(2 * Math.PI * pianoScene.currentTime / period)) / 2;
+        const radians = angle * Math.PI / 180;
+        const cos = Math.cos(radians);
+        const sin = Math.sin(radians);
+        const pivotX = -0.04931972175836563;
+        const pivotZ = 0.03211193857714534;
+        const x = point[0] - pivotX;
+        const z = point[2] - pivotZ;
+        return [
+          pivotX + cos * x - sin * z,
+          point[1],
+          pivotZ + sin * x + cos * z,
+        ];
+      }
+
+      closeButton.addEventListener("click", () => dialog.close());
+      document.querySelectorAll("[data-panel]").forEach((button) => {
+        button.addEventListener("click", () => openPanel(panels[button.dataset.panel]));
+      });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      pianoScene.addEventListener("click", (event) => {
+        if (!pianoScene.loaded || dialog.open) return;
+        const hit = pianoScene.positionAndNormalFromPoint(event.clientX, event.clientY);
+        if (!hit) return;
+        const point = hit.position.split(/\s+/).map(Number.parseFloat);
+
+        if (contains(point, regions.cross)) {
+          openPanel(panels.reviews);
+        } else if (contains(point, regions.flower)) {
+          openPanel(panels.scripts);
+        } else if (
+          contains(point, regions.page) ||
+          contains(pageRestPosition(point), regions.page)
+        ) {
+          openPanel(panels.profile);
+        } else if (contains(point, regions.keyboard)) {
+          openPanel(panels.notice);
+        }
+      });
+
+      pianoScene.addEventListener("load", () => {
+        pianoScene.animationName = "循环演奏·琴谱横翻·花束轻摇";
+        pianoScene.play({ repetitions: Infinity });
+      }, { once: true });
+    </script>
+  </body>
+</html>

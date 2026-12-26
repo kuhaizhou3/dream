@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>序曲 · 虚恋档案</title>
+    <title>序曲 · 钢琴互动档案</title>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <style>
       body {
@@ -11,60 +11,94 @@
         min-height: 100vh;
         display: grid;
         place-items: center;
+        padding: 28px 0;
         background:
-          radial-gradient(ellipse at 50% 88%, #d8cbb1 0, transparent 48%),
-          linear-gradient(145deg, #f8f6f1, #eae4d8);
+          radial-gradient(ellipse at 50% 100%, rgb(193 163 119 / 26%), transparent 42%),
+          radial-gradient(ellipse at 8% 16%, rgb(208 197 176 / 28%), transparent 34%),
+          linear-gradient(145deg, #f9f7f2 0%, #eee9df 48%, #e6ded0 100%);
         color: #332d25;
         font: 15px/1.5 system-ui, sans-serif;
       }
       main {
-        width: min(94vw, 900px);
+        width: min(94vw, 1020px);
         text-align: center;
       }
+      .hero-copy { margin: 0 0 20px; }
+      .eyebrow {
+        display: inline-block;
+        margin-bottom: 8px;
+        color: #9a8767;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.24em;
+      }
       h1 {
-        margin: 0 0 10px;
-        font: 500 clamp(20px, 3vw, 28px)/1.2 Georgia, serif;
-        letter-spacing: 0.04em;
+        margin: 0;
+        font: 500 clamp(32px, 5vw, 48px)/1.08 Georgia, "Songti SC", serif;
+        letter-spacing: 0.12em;
+      }
+      .subtitle {
+        margin: 9px 0 0;
+        color: #766b59;
+        font: 14px/1.5 Georgia, "Songti SC", serif;
+        letter-spacing: 0.11em;
       }
       .stage {
         overflow: hidden;
         position: relative;
-        border: 1px solid rgb(111 91 63 / 15%);
-        border-radius: 22px;
+        border: 1px solid rgb(111 91 63 / 17%);
+        border-radius: 26px;
         background:
-          radial-gradient(ellipse at 50% 80%, rgb(206 190 159 / 22%), transparent 58%),
-          linear-gradient(180deg, rgb(255 255 255 / 82%), rgb(247 243 235 / 68%));
-        box-shadow: 0 24px 70px rgb(75 58 34 / 15%), inset 0 1px rgb(255 255 255 / 90%);
+          radial-gradient(ellipse at 50% 84%, rgb(206 190 159 / 30%), transparent 58%),
+          linear-gradient(180deg, rgb(255 255 255 / 88%), rgb(247 243 235 / 64%));
+        box-shadow: 0 30px 90px rgb(75 58 34 / 17%), inset 0 1px rgb(255 255 255 / 95%);
       }
       model-viewer {
         width: 100%;
-        height: min(76vh, 720px);
+        height: min(72vh, 700px);
+        min-height: 420px;
         cursor: pointer;
         background: transparent;
       }
-      p {
-        margin: 14px 0 0;
-        color: #746956;
-        letter-spacing: 0.03em;
+      .stage-label {
+        position: absolute;
+        z-index: 1;
+        top: 18px;
+        left: 20px;
+        color: #8a7b63;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        pointer-events: none;
       }
+      .stage-label.right { right: 20px; left: auto; }
       .hint {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 15px;
-        padding: 8px 14px;
-        border: 1px solid rgb(111 91 63 / 14%);
-        border-radius: 999px;
-        background: rgb(255 255 255 / 54%);
+        margin: 18px 0 12px;
         color: #746956;
-        font-size: 13px;
+        font-size: 14px;
+        letter-spacing: 0.04em;
       }
-      .hint::before {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #a68d62;
-        content: "";
+      .quick-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 9px;
+      }
+      .quick-links button {
+        min-width: 96px;
+        padding: 9px 16px;
+        border: 1px solid rgb(111 91 63 / 17%);
+        border-radius: 999px;
+        background: rgb(255 253 249 / 72%);
+        color: #5d503d;
+        font: inherit;
+        font-size: 13px;
+        transition: background .2s, transform .2s, box-shadow .2s;
+        cursor: pointer;
+      }
+      .quick-links button:hover {
+        transform: translateY(-2px);
+        background: #fffdfa;
+        box-shadow: 0 8px 20px rgb(75 58 34 / 10%);
       }
       dialog {
         width: min(88vw, 470px);
@@ -166,30 +200,46 @@
       }
       @media (max-width: 520px) {
         main { width: 96vw; }
-        .stage { border-radius: 16px; }
-        model-viewer { height: 68vh; }
+        .stage { border-radius: 18px; }
+        model-viewer { height: 62vh; min-height: 340px; }
+        .stage-label { top: 13px; left: 14px; font-size: 9px; }
+        .stage-label.right { right: 14px; }
+        .quick-links { gap: 7px; }
+        .quick-links button { min-width: 0; padding: 8px 13px; }
         .dialog-head, .dialog-content { padding-right: 17px; padding-left: 17px; }
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>序曲 · 虚恋档案</h1>
+      <header class="hero-copy">
+        <span class="eyebrow">A PIANO ARCHIVE · 2026</span>
+        <h1>序曲</h1>
+        <p class="subtitle">一段旋律 · 一束花 · 一页故事</p>
+      </header>
       <div class="stage">
-      <model-viewer
-        id="piano-scene"
-        src="./序曲拆分_花束点击轻晃.glb"
-        alt="循环演奏的钢琴，琴谱横向翻动，花束轻轻摇曳"
-        camera-controls
-        environment-image="neutral"
-        exposure="1.05"
-        shadow-intensity="1"
-        shadow-softness="1"
-        camera-orbit="35deg 70deg auto"
-        camera-target="auto">
-      </model-viewer>
+        <span class="stage-label">VIRTUAL ROLEPLAY · PROFILE</span>
+        <span class="stage-label right">LOOPING ANIMATION · 08 SEC</span>
+        <model-viewer
+          id="piano-scene"
+          src="./序曲拆分_花束点击轻晃.glb"
+          alt="循环演奏的钢琴，琴谱横向翻动，花束轻轻摇曳"
+          camera-controls
+          environment-image="neutral"
+          exposure="1.05"
+          shadow-intensity="1"
+          shadow-softness="1"
+          camera-orbit="35deg 70deg auto"
+          camera-target="auto">
+        </model-viewer>
       </div>
-      <div class="hint" id="hint" aria-live="polite">点琴谱看档案 · 点花束看话术 · 点琴键看须知 · 点十字架看板评</div>
+      <p class="hint" id="hint" aria-live="polite">点击模型对应部件，或使用下方快捷入口</p>
+      <nav class="quick-links" aria-label="档案快捷入口">
+        <button type="button" data-panel="profile">琴谱 · 档案</button>
+        <button type="button" data-panel="scripts">花束 · 话术</button>
+        <button type="button" data-panel="notice">琴键 · 须知</button>
+        <button type="button" data-panel="reviews">十字架 · 板评</button>
+      </nav>
     </main>
     <dialog id="info-dialog" aria-labelledby="dialog-title">
       <div class="dialog-head">
@@ -248,6 +298,7 @@
       function openPanel(panel) {
         dialogTitle.textContent = panel.title;
         dialogContent.replaceChildren();
+        document.querySelector("#hint").textContent = `序曲 · ${panel.title}`;
 
         if (panel.type === "profile") {
           const grid = document.createElement("div");
@@ -323,6 +374,9 @@
       }
 
       closeButton.addEventListener("click", () => dialog.close());
+      document.querySelectorAll("[data-panel]").forEach((button) => {
+        button.addEventListener("click", () => openPanel(panels[button.dataset.panel]));
+      });
       dialog.addEventListener("click", (event) => {
         if (event.target === dialog) dialog.close();
       });
